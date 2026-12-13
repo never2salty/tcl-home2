@@ -349,11 +349,12 @@ home_rights() {
 # oder settings, wifi, inputs, saver, home, favorite (gewählte App nach vorne).
 KEYS_DEFAULT=(
   "Netflix|com.netflix.ninja"
-  "Prime Video (öffnet Apple TV)|com.apple.atve.androidtv.appletv"
-  "YouTube|$ST_PKG,$YT_PKG"
-  "TCL Channel (öffnet IPTV Smarters Pro)|com.nst.iptvsmarterstvbox"
-  "Einstellungen (Zahnrad oben rechts)|settings"
-  "Favoriten (Lesezeichen oben links)|favorite"
+  "Prime Video|com.amazon.amazonvideo.livingroom"
+  "YouTube|$YT_PKG,$ST_PKG"
+  "Blaue Play-Taste unten links (öffnet Spotify)|com.spotify.tv.android"
+  "TCL Channel (öffnet Verum Player)|de.projektiptv.app"
+  "Disney+|com.disney.disneyplus"
+  "Einstellungen (Zahnrad)|settings"
 )
 
 # Spielt die App aus dem Repo ein, wenn auf dem TV eine ältere läuft (nach git pull).
