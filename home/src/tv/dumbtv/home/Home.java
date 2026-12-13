@@ -82,6 +82,7 @@ public final class Home extends Activity {
     static Home current;
     private Meter meter;
     private Row apps, inputs;
+    private WatchRow watch;
     private Map<String, Long> recent = new HashMap<>();
     private Tile moving;
     private String wallKey;
@@ -253,6 +254,8 @@ public final class Home extends Activity {
         if (cfg.version() != applied) apply();
         else background();
         refreshRecent();
+        Watched.onChange = () -> watch.refresh(watchOn());
+        watch.refresh(watchOn());
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -291,6 +294,7 @@ public final class Home extends Activity {
 
     @Override
     protected void onDestroy() {
+        Watched.onChange = null;
         unregisterReceiver(packages);
         if (tv != null) tv.unregisterCallback(inputWatch);
         io.shutdownNow();
@@ -538,6 +542,20 @@ public final class Home extends Activity {
         LinearLayout column = new LinearLayout(this) {
             @Override
             public View focusSearch(View focused, int direction) {
+                if (watch != null && direction == View.FOCUS_DOWN && chips.contains(focused) && watch.visible()) {
+                    return watch.strip.getChildAt(0);
+                }
+                if (watch != null && focused != null && focused.getParent() == watch.strip) {
+                    int at = watch.strip.indexOfChild(focused);
+                    if (direction == View.FOCUS_LEFT && at == 0) return focused;
+                    if (direction == View.FOCUS_RIGHT && at == watch.strip.getChildCount() - 1) return focused;
+                    if (direction == View.FOCUS_DOWN) {
+                        View remembered = rememberedTile(Catalog.APPS);
+                        if (remembered != null) return remembered;
+                        View below = nearest(apps.tiles(), focused);
+                        if (below != null) return below;
+                    }
+                }
                 if (direction == View.FOCUS_DOWN && chips.contains(focused)) {
                     View remembered = rememberedTile(lastFocusedKind);
                     if (remembered != null) return remembered;
@@ -647,6 +665,7 @@ public final class Home extends Activity {
         bar.addView(chip("Optionen", v -> startActivity(new Intent(this, Options.class))));
         column.addView(bar, new LinearLayout.LayoutParams(MATCH, WRAP));
 
+        watch = new WatchRow(this, column, io, ui);
         apps = new Row(Catalog.APPS, "Apps", column);
         inputs = new Row(Catalog.INPUTS, "Eingänge", column);
         return root;
@@ -730,6 +749,7 @@ public final class Home extends Activity {
         meter.setAccent(accent);
         render(apps);
         render(inputs);
+        watch.refresh(watchOn());
         background();
         tick();
     }
@@ -760,6 +780,10 @@ public final class Home extends Activity {
     private void loadInputs() {
         inputs.all = Catalog.inputs(this, tv);
         render(inputs);
+    }
+
+    private boolean watchOn() {
+        return "on".equals(cfg.get(Config.WATCHED));
     }
 
     /** The last-used times to sort {@code kind} by, or null when it keeps the user's order. */

@@ -332,9 +332,11 @@ home_rights() {
   dev settings put secure location_mode 3
   dev cmd location set-location-enabled true >/dev/null
   set_guard 1
+  # "Zuletzt geschaut": nur ein Benachrichtigungs-Listener sieht, was andere Apps abspielen.
+  dev cmd notification allow_listener $HOME_PKG/$HOME_PKG.Watching >/dev/null 2>&1 || true
   dev settings put secure screensaver_enabled 1
   dev settings put secure screensaver_components "$HOME_PKG/.Dream"
-  note "Rechte gesetzt: WLAN-Anzeige, Sperrbildschirm, Tasten"
+  note "Rechte gesetzt: WLAN-Anzeige, Sperrbildschirm, Tasten, Zuletzt geschaut"
   sleep 3
   if dev dumpsys accessibility | grep -q 'TCL Home Tasten\|tv.dumbtv.home'; then
     note "Tasten-Dienst läuft"

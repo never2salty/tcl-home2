@@ -75,7 +75,7 @@ public final class Options extends Activity {
 
         LinearLayout home = section(list, "Home-Screen");
         for (Config.Choice c : new Config.Choice[] {Config.ORDER, Config.CLOCK, Config.MEMORY,
-                Config.INPUTS, Config.SWITCH, Config.NAV_SOUND}) {
+                Config.INPUTS, Config.SWITCH, Config.NAV_SOUND, Config.WATCHED}) {
             home.addView(choice(c));
         }
         home.addView(action("Apps auf dem Home-Screen", () -> pick(Catalog.APPS)));
@@ -87,6 +87,7 @@ public final class Options extends Activity {
         lock.addView(choice(Config.SAVER));
         lock.addView(action("Sperrbildschirm jetzt zeigen", () -> startActivity(new Intent(this, Saver.class))));
         lock.addView(choice(Config.WEATHER));
+        lock.addView(choice(Config.WEATHER_SIZE));
         lock.addView(choice(Config.PRAYER));
         lock.addView(action("Ort für Wetter und Gebetszeiten", this::pickPlace));
         lock.addView(choice(Config.FOOTBALL));

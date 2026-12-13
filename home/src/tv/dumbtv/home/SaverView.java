@@ -353,6 +353,7 @@ final class SaverView extends FrameLayout {
         List<Soccer.Page> pages = soccer.pages(cfg);
         if (pages.isEmpty()) {
             games.card.setVisibility(GONE);
+            sizeWeather(cfg);
             return;
         }
         // One page at a time, the next one every ten seconds: my clubs, then league by league.
@@ -374,6 +375,25 @@ final class SaverView extends FrameLayout {
             r.row.setVisibility(VISIBLE);
         }
         games.card.setVisibility(VISIBLE);
+        sizeWeather(cfg);
+    }
+
+    /**
+     * Options › Wetter-Größe: grows the weather card from its bottom right corner, out of the
+     * way of the clock. Only while it stands alone; next to prayer times or football it would
+     * cover them, so it keeps its normal size there.
+     */
+    private void sizeWeather(Config cfg) {
+        String size = cfg.get(Config.WEATHER_SIZE);
+        float scale = "xlarge".equals(size) ? 1.8f : "large".equals(size) ? 1.45f : 1f;
+        if (prayer.card.getVisibility() == VISIBLE || games.card.getVisibility() == VISIBLE) scale = 1f;
+        final float s = scale;
+        weather.card.post(() -> {
+            weather.card.setPivotX(weather.card.getWidth());
+            weather.card.setPivotY(weather.card.getHeight());
+            weather.card.setScaleX(s);
+            weather.card.setScaleY(s);
+        });
     }
 
     /**

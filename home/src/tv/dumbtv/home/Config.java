@@ -68,6 +68,14 @@ final class Config {
     static final Choice DOCK = new Choice("dock", "Dock (erste Reihe)", "on",
             new String[] {"on", "off"},
             new String[] {"An", "Aus"});
+    /** The "Zuletzt geschaut" row above the apps: the last three titles played (Watching). */
+    static final Choice WATCHED = new Choice("watched", "Zuletzt geschaut", "on",
+            new String[] {"on", "off"},
+            new String[] {"An", "Aus"});
+    /** How big the weather card on the lock screen is. */
+    static final Choice WEATHER_SIZE = new Choice("weather_size", "Wetter-Größe", "large",
+            new String[] {"normal", "large", "xlarge"},
+            new String[] {"Normal", "Groß", "Sehr groß"});
     static final Choice TILES = new Choice("tiles", "Kachelgröße", "large",
             new String[] {"small", "medium", "large"},
             new String[] {"Klein", "Mittel", "Groß"});
@@ -145,7 +153,7 @@ final class Config {
     static final Choice NAV_SOUND = new Choice("navsound", "Navigationston", "edel",
             new String[] {"edel", "glass", "wood", "tv", "off"},
             new String[] {"Edel", "Glas", "Holz", "TV-Standard", "Aus"});
-    static final Choice[] CHOICES = {ACCENT, FOCUS, DOCK, TILES, LAYOUT, ORDER, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, BACK, SAVER, LOCK, TILE_STYLE, WEATHER, PRAYER, FOOTBALL, GALLERY, NAV_SOUND};
+    static final Choice[] CHOICES = {ACCENT, FOCUS, DOCK, TILES, LAYOUT, ORDER, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, BACK, SAVER, LOCK, TILE_STYLE, WEATHER, PRAYER, FOOTBALL, GALLERY, NAV_SOUND, WATCHED, WEATHER_SIZE};
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";
