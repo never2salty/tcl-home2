@@ -19,6 +19,7 @@
 #   ./tcl.sh youtube             SmartTube installieren (YouTube ohne Werbung)
 #   ./tcl.sh update              neue TCL-Home-Version auf den TV (nach git pull)
 #   ./tcl.sh tasten [aus]        Tasten der Fernbedienung belegen (Netflix, YouTube, ...)
+#   ./tcl.sh muell <datei>       Abfuhrtermine (muell.txt) auf den TV: Erinnerung auf Home und Sperrbildschirm
 #   ./tcl.sh taste <nr> <ziel>   eine Taste umbelegen
 #   ./tcl.sh backup              Backup von Einstellungen, Home-Screen und App-Liste
 #   ./tcl.sh wiederherstellen    Patch + Backup neu aufspielen (z. B. nach Werksreset)
@@ -410,6 +411,16 @@ cmd_tasten() {
   done
   note "Fertig. Einmal HOME drücken, dann gelten die Tasten."
   note "Eine Taste ändern: tcl taste <nummer> <ziel>   (Nummern stehen oben)"
+}
+
+# Abfuhrtermine: eine Zeile pro Abholung, "2026-12-16 M" (M Rest, B Bio, W Gelb, P Papier).
+cmd_muell() {
+  [[ -f ${1:-} ]] || die "usage: tcl muell <datei>   (z. B. muell.txt)"
+  pick_device; refresh
+  update_home
+  dev mkdir -p "$HOME_MEDIA"
+  adb_ push "$1" "$HOME_MEDIA/muell.txt" | tail -1 | sed 's/^/   /'
+  note "$(grep -cE '^[0-9]{4}-' "$1") Abfuhrtermine auf dem TV. Erinnerung ab 3 Tage vorher, einmal HOME drücken."
 }
 
 cmd_taste() {
@@ -881,7 +892,7 @@ set -- "${args[@]+"${args[@]}"}"
 cmd=${1:-}
 shift || true
 case $cmd in
-  verbinden|check|patch|werbung|apps|extras|dns|home|hintergrund|hintergruende|youtube|tasten|taste|update|backup|wiederherstellen|neu|rueckgaengig)
+  verbinden|check|patch|werbung|apps|extras|dns|home|hintergrund|hintergruende|youtube|tasten|taste|muell|update|backup|wiederherstellen|neu|rueckgaengig)
     "cmd_$cmd" "$@" ;;
   *) sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

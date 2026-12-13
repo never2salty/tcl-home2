@@ -40,7 +40,7 @@ final class SaverView extends FrameLayout {
     /** Counts picture loads; a load that finishes after a newer one started is dropped. */
     private int loads;
     private final ImageView wall;
-    private final TextView clock, date, net;
+    private final TextView clock, date, net, muell;
     private final Card games, prayer, weather;
     private final GameRow[] gameRows = new GameRow[6];
     private final TextView[] prayerName = new TextView[Feed.PRAYER_NAMES.length];
@@ -98,8 +98,16 @@ final class SaverView extends FrameLayout {
         icon = new WifiIcon(Ui.dp(c, 12), 0xA6FFFFFF);
         net.setCompoundDrawables(icon, null, null, null);
         net.setCompoundDrawablePadding(Ui.dp(c, 6));
+        // Müllabfuhr: always the next pickup, as a glass pill; amber from the day before.
+        muell = Ui.text(c, 20, Ui.TEXT, Ui.MEDIUM);
+        muell.setPadding(Ui.dp(c, 14), Ui.dp(c, 7), Ui.dp(c, 14), Ui.dp(c, 7));
+        muell.setVisibility(GONE);
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        ml.topMargin = Ui.dp(c, 12);
+        ml.bottomMargin = Ui.dp(c, 4);
         box.addView(clock);
         box.addView(date);
+        box.addView(muell, ml);
         box.addView(net);
         LayoutParams bl = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.START);
@@ -458,6 +466,16 @@ final class SaverView extends FrameLayout {
             icon.setSignal(n.level);
         }
         if (now.getTime() / 1000 % 5 == 0 || !sideShown) {
+            Muell.Next bin = Muell.next(c);
+            if (bin == null) {
+                muell.setVisibility(GONE);
+            } else {
+                muell.setText(bin.line());
+                muell.setBackground(Ui.round(bin.soon() ? 0xCCB86E00 : bin.reminder() != null ? 0x99000000 : 0x55000000,
+                        Ui.dp(c, 12)));
+                muell.setTextColor(bin.reminder() != null ? Ui.TEXT : 0xCCFFFFFF);
+                muell.setVisibility(VISIBLE);
+            }
             sideShown = true;
             side(now);
         }

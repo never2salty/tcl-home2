@@ -73,7 +73,7 @@ public final class Home extends Activity {
     /** The dim the shade was last built for; -1 for none, -2 before the first time. */
     private int shadeDim = -2;
     private View tint;
-    private TextView clock, date, net;
+    private TextView clock, date, net, muell;
     private WifiIcon netIcon;
     /** What a remote button asked this screen to open (see {@link Keys}), done on resume. */
     private String pendingOpen;
@@ -649,7 +649,12 @@ public final class Home extends Activity {
         netIcon = new WifiIcon(dp(13), Ui.MUTED);
         net.setCompoundDrawables(netIcon, null, null, null);
         net.setCompoundDrawablePadding(dp(6));
+        // Müllabfuhr in den nächsten Tagen (muell.txt im Media-Ordner), sonst unsichtbar.
+        muell = Ui.text(this, 14, 0xFFFFC24D, Ui.MEDIUM);
+        muell.setPadding(dp(3), dp(4), 0, 0);
+        muell.setVisibility(View.GONE);
         lines.addView(date);
+        lines.addView(muell);
         lines.addView(net);
         stamp.addView(lines);
         when.addView(stamp);
@@ -997,6 +1002,10 @@ public final class Home extends Activity {
         }
         Locale locale = Locale.getDefault();
         date.setText(DateFormat.format(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), now));
+        Muell.Next bin = Muell.next(this);
+        String binText = bin == null ? null : bin.reminder();
+        muell.setVisibility(binText == null ? View.GONE : View.VISIBLE);
+        if (binText != null) muell.setText(binText);
         Net n = Net.now(this);
         net.setText(n.label);
         netIcon.setSignal(n.level);
