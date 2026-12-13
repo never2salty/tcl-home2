@@ -86,9 +86,13 @@ public final class Watching extends NotificationListenerService {
         MediaMetadata md = mc.getMetadata();
         if (st == null || md == null || st.getState() != PlaybackState.STATE_PLAYING || work == null) return;
         final String pkg = mc.getPackageName();
+        // films and series only: no music apps, no songs a phone plays over Bluetooth
+        if (Watched.audio(pkg)) return;
+        CharSequence album = md.getText(MediaMetadata.METADATA_KEY_ALBUM);
+        if (album != null && album.toString().trim().length() > 0) return;
         final String title = first(md, MediaMetadata.METADATA_KEY_DISPLAY_TITLE, MediaMetadata.METADATA_KEY_TITLE);
         final String sub = first(md, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE,
-                MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM);
+                MediaMetadata.METADATA_KEY_ARTIST);
         Bitmap art = md.getBitmap(MediaMetadata.METADATA_KEY_ART);
         if (art == null) art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (art == null) art = md.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);

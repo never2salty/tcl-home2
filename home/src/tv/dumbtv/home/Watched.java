@@ -13,9 +13,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The last few things watched, for the "Zuletzt geschaut" row above the apps.
@@ -29,6 +32,48 @@ final class Watched {
     static final int MAX = 3;
     private static final String PREFS = "watched";
     private static final String KEY = "list";
+
+    /**
+     * Players that tell Android nothing about what they play. They get one card with the app's
+     * banner whenever they are opened from here or by a remote button; the player's own
+     * "Weiterschauen" takes it from there.
+     */
+    static final Set<String> APP_ONLY = new HashSet<>(Arrays.asList("de.projektiptv.app"));
+
+    /** Music and audio: never a card, only films and series are wanted here. */
+    private static final Set<String> AUDIO = new HashSet<>(Arrays.asList(
+            "com.spotify.tv.android", "com.spotify.music", "com.google.android.apps.youtube.music",
+            "com.amazon.mp3", "com.amazon.music.tv", "deezer.android.tv", "deezer.android.app",
+            "com.aspiro.tidal", "com.soundcloud.android", "com.apple.android.music",
+            "com.audible.application", "tunein.player", "radio.fm.onlineradio", "de.radio.android",
+            "com.android.bluetooth", "com.google.android.bluetooth"));
+
+    /** True for music apps and for audio a phone streams in over Bluetooth. */
+    static boolean audio(String pkg) {
+        return pkg == null || AUDIO.contains(pkg) || pkg.contains("bluetooth") || pkg.contains("music")
+                || pkg.contains("radio") || pkg.contains("podcast");
+    }
+
+    /** Called when {@code pkg} was opened: a card for players in {@link #APP_ONLY}. */
+    static void opened(final Context c, final String pkg) {
+        if (!APP_ONLY.contains(pkg)) return;
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            CharSequence label;
+            try {
+                label = app.getPackageManager().getApplicationLabel(
+                        app.getPackageManager().getApplicationInfo(pkg, 0));
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                return;
+            }
+            if (record(app, pkg, label.toString(), "Weiterschauen im Player", null, null)) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    Runnable r = onChange;
+                    if (r != null) r.run();
+                });
+            }
+        }, "watched").start();
+    }
 
     /** The player screens of sessions seen in this process, to jump back right into them. */
     private static final Map<String, PendingIntent> RESUME = new HashMap<>();
@@ -60,6 +105,7 @@ final class Watched {
             JSONArray a = new JSONArray(prefs(c).getString(KEY, "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
+                if (audio(o.optString("pkg"))) continue;
                 out.add(new Entry(o.optString("pkg"), o.optString("title"), o.optString("sub"),
                         o.optString("art"), o.optLong("at")));
             }

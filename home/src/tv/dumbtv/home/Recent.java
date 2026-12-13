@@ -24,6 +24,7 @@ final class Recent {
 
     static void opened(Context c, String pkg) {
         prefs(c).edit().putLong(pkg, System.currentTimeMillis()).apply();
+        Watched.opened(c, pkg);
     }
 
     /** Last-used time per package. Does a binder call: call off the UI thread. */

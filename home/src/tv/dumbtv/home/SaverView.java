@@ -191,6 +191,13 @@ final class SaverView extends FrameLayout {
         // with only one of the two, it keeps half the width instead of stretching
         pair.setWeightSum(2f);
         pair.setGravity(Gravity.END);
+        // Wetter-Größe scales the card past its slot: nothing on the way may cut it off
+        pair.setClipChildren(false);
+        pair.setClipToPadding(false);
+        side.setClipChildren(false);
+        side.setClipToPadding(false);
+        setClipChildren(false);
+        setClipToPadding(false);
 
         LayoutParams sr = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.END);

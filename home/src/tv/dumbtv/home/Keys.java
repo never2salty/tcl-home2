@@ -147,6 +147,7 @@ final class Keys {
                     if (i == null) i = pm.getLaunchIntentForPackage(pkg);
                     if (i != null) {
                         start(c, i);
+                        Watched.opened(c, pkg);
                         return;
                     }
                 }
